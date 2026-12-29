@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Turns exceptions from controllers into {@link ApiError} answers. */
@@ -38,9 +39,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 		String message = ex.getAllErrors().stream()
 				.map(DefaultMessageSourceResolvable::getDefaultMessage)
+				.distinct()
 				.sorted()
 				.collect(Collectors.joining(" "));
 		return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", message));
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", "The file is too large."));
 	}
 
 	/** Spring's own errors, such as unreadable JSON or an unknown address. */
