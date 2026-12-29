@@ -82,8 +82,30 @@ class Event {
 		this.updatedAt = now;
 	}
 
+	void approve() {
+		this.status = EventStatus.APPROVED;
+	}
+
+	void reject(String reason) {
+		this.status = EventStatus.REJECTED;
+		this.rejectionReason = reason;
+	}
+
+	void resubmit() {
+		this.status = EventStatus.PENDING;
+		this.rejectionReason = null;
+	}
+
+	void cancel() {
+		this.status = EventStatus.CANCELLED;
+	}
+
 	Long getId() {
 		return id;
+	}
+
+	Long getOrganizerId() {
+		return organizerId;
 	}
 
 	String getTitle() {

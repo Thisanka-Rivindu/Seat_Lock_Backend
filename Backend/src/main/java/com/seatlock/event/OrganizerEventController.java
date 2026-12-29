@@ -58,6 +58,11 @@ class OrganizerEventController {
 		return eventService.update(user.id(), id, event);
 	}
 
+	@PostMapping("/{id}/resubmit")
+	OrganizerEventResponse resubmit(@AuthenticationPrincipal CurrentUser user, @PathVariable long id) {
+		return eventService.resubmit(user.id(), id);
+	}
+
 	@PutMapping("/{id}/image")
 	OrganizerEventResponse replaceImage(@AuthenticationPrincipal CurrentUser user, @PathVariable long id,
 			@RequestPart("image") MultipartFile image) {

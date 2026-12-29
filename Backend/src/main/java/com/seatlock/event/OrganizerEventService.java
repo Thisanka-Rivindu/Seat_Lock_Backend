@@ -67,7 +67,7 @@ class OrganizerEventService {
 	@Transactional(readOnly = true)
 	public OrganizerEventResponse get(long organizerId, long id) {
 		Event event = events.findByIdAndOrganizerId(id, organizerId)
-				.orElseThrow(OrganizerEventService::eventNotFound);
+				.orElseThrow(EventErrors::notFound);
 		return toResponse(event);
 	}
 
@@ -115,8 +115,21 @@ class OrganizerEventService {
 		return toResponse(event);
 	}
 
+	/** Rule 8: a rejected event goes back to the admins. */
+	@Transactional
+	public OrganizerEventResponse resubmit(long organizerId, long id) {
+		Event event = events.findOwnForUpdate(id, organizerId).orElseThrow(EventErrors::notFound);
+		if (event.getStatus() != EventStatus.REJECTED) {
+			throw new ApiException(HttpStatus.CONFLICT, "EVENT_NOT_REJECTED", "Only a rejected event can be resubmitted.");
+		}
+		checkStartsInFuture(event.getStartsAt());
+		event.resubmit();
+		event.markChanged(clock.instant());
+		return toResponse(event);
+	}
+
 	private Event lockEditableEvent(long organizerId, long id) {
-		Event event = events.findOwnForUpdate(id, organizerId).orElseThrow(OrganizerEventService::eventNotFound);
+		Event event = events.findOwnForUpdate(id, organizerId).orElseThrow(EventErrors::notFound);
 		if (event.getStatus() == EventStatus.CANCELLED) {
 			throw new ApiException(HttpStatus.CONFLICT, "EVENT_CANCELLED", "A cancelled event cannot be changed.");
 		}
@@ -163,10 +176,6 @@ class OrganizerEventService {
 
 	private static ApiException invalid(String message) {
 		return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", message);
-	}
-
-	private static ApiException eventNotFound() {
-		return new ApiException(HttpStatus.NOT_FOUND, "EVENT_NOT_FOUND", "Event not found.");
 	}
 
 }
