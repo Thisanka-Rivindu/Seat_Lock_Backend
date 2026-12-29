@@ -1,5 +1,6 @@
 package com.seatlock.event;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -15,6 +16,12 @@ interface EventRepository extends JpaRepository<Event, Long> {
 	Page<Event> findByOrganizerId(long organizerId, Pageable pageable);
 
 	Page<Event> findByStatus(EventStatus status, Pageable pageable);
+
+	/** Capital letters do not matter, because of how MySQL compares text. */
+	Page<Event> findByStatusAndStartsAtAfterAndTitleContaining(EventStatus status, Instant time, String title,
+			Pageable pageable);
+
+	Optional<Event> findByIdAndStatus(long id, EventStatus status);
 
 	Optional<Event> findByIdAndOrganizerId(long id, long organizerId);
 
