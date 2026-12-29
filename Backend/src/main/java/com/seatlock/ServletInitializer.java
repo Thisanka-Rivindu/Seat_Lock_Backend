@@ -1,4 +1,4 @@
-package com.seatLock.Backend;
+package com.seatlock;
 
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
