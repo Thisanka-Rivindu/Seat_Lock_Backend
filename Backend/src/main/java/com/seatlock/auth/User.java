@@ -91,4 +91,16 @@ public class User {
 		return createdAt;
 	}
 
+	void makeOrganizer() {
+		this.role = Role.ORGANIZER;
+	}
+
+	void block() {
+		this.status = UserStatus.BLOCKED;
+	}
+
+	void unblock() {
+		this.status = UserStatus.ACTIVE;
+	}
+
 }
