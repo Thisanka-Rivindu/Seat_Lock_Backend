@@ -25,6 +25,7 @@ class SecurityConfig {
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout")
 						.permitAll()
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
 				// Cookie XSRF-TOKEN must be sent back in the header X-XSRF-TOKEN
 				.csrf(csrf -> csrf.spa()
